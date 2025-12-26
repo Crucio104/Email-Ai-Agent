@@ -17,13 +17,9 @@ def clean_html(html_content):
     """Simple HTML tag stripper"""
     if not html_content:
         return ""
-    # Remove scripts and styles
     clean = re.sub(r'<(script|style).*?>.*?</\1>', '', html_content, flags=re.DOTALL)
-    # Remove tags
     clean = re.sub(r'<.*?>', '', clean)
-    # Fix entities (basic)
     clean = clean.replace('&nbsp;', ' ').replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&')
-    # Collapse whitespace
     clean = re.sub(r'\s+', ' ', clean).strip()
     return clean
 
@@ -34,7 +30,6 @@ def fetch_recent_emails(limit=None):
     mail = connect_imap()
     mail.select("inbox")
 
-    # Search for all emails
     status, messages = mail.search(None, "ALL")
     
     if status != "OK":
@@ -42,7 +37,6 @@ def fetch_recent_emails(limit=None):
         return []
 
     email_ids = messages[0].split()
-    # Get the last 'limit' emails
     latest_email_ids = email_ids[-limit:]
     
     fetched_emails = []
@@ -54,7 +48,6 @@ def fetch_recent_emails(limit=None):
                 if isinstance(response_part, tuple):
                     msg = email.message_from_bytes(response_part[1])
                     
-                    # Decode Subject
                     subject_val = msg["Subject"]
                     subject, encoding = decode_header(subject_val)[0] if subject_val else ("No Subject", None)
                     if isinstance(subject, bytes):
@@ -63,10 +56,8 @@ def fetch_recent_emails(limit=None):
                         except:
                             subject = subject.decode("utf-8", errors="ignore")
                     
-                    # Decode Sender
                     sender = msg.get("From")
                     
-                    # Get Body
                     body = ""
                     html_body = ""
                     
@@ -102,7 +93,6 @@ def fetch_recent_emails(limit=None):
                         except:
                             pass
 
-                    # If no plain text, use HTML (stripped)
                     if not body.strip() and html_body:
                         body = clean_html(html_body)
 
